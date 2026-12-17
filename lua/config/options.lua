@@ -54,3 +54,20 @@ vim.diagnostic.config {
 
 -- make Mason-installed binaries (LSPs, tree-sitter CLI) available right at startup
 vim.env.PATH = vim.fn.stdpath "data" .. "/mason/bin" .. (vim.fn.has "win32" == 1 and ";" or ":") .. vim.env.PATH
+
+-- use PowerShell on Windows (prefer pwsh if installed, fall back to Windows PowerShell)
+if vim.fn.has "win32" == 1 then
+  local is_pwsh = vim.fn.executable "pwsh" == 1
+  opt.shell = is_pwsh and "pwsh" or "powershell"
+  opt.shelltemp = false
+  opt.shellcmdflag = "-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command "
+    .. "[Console]::InputEncoding=[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new();"
+    .. "$PSDefaultParameterValues['Out-File:Encoding']='utf8';"
+    .. (is_pwsh and "$PSStyle.OutputRendering = 'PlainText';" or "")
+  opt.shellpipe = "> %s 2>&1"
+  opt.shellquote = ""
+  opt.shellxquote = ""
+  if is_pwsh then
+    vim.env.__SuppressAnsiEscapeSequences = "1"
+  end
+end
